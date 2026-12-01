@@ -5181,10 +5181,10 @@
             0,
             1687,
             0,
-            91,
+            2956,
             0,
             0,
-            91,
+            2956,
             0,
             0,
             0,
@@ -5212,10 +5212,10 @@
             0,
             1422,
             0,
-            103,
+            2960,
             0,
             0,
-            103,
+            2960,
             0,
             0,
             0,
@@ -8026,6 +8026,63 @@
       "tilecount": 273,
       "tileheight": 32,
       "tilewidth": 32
+    },
+    {
+      "columns": 4,
+      "firstgid": 2956,
+      "image": "tilesets/Christmas_Tree.png",
+      "imageheight": 64,
+      "imagewidth": 128,
+      "margin": 0,
+      "name": "Christmas_Tree",
+      "spacing": 0,
+      "tilecount": 8,
+      "tileheight": 32,
+      "tilewidth": 32,
+      "tiles": [
+        {
+          "id": 0,
+          "animation": [
+            {
+              "tileid": 0,
+              "duration": 350
+            },
+            {
+              "tileid": 1,
+              "duration": 350
+            },
+            {
+              "tileid": 2,
+              "duration": 350
+            },
+            {
+              "tileid": 3,
+              "duration": 350
+            }
+          ]
+        },
+        {
+          "id": 4,
+          "animation": [
+            {
+              "tileid": 4,
+              "duration": 350
+            },
+            {
+              "tileid": 5,
+              "duration": 350
+            },
+            {
+              "tileid": 6,
+              "duration": 350
+            },
+            {
+              "tileid": 7,
+              "duration": 350
+            }
+          ]
+        }
+      ]
     }
   ],
   "tilewidth": 32,
