@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fliperama</title>
+<style>
+  :root {
+    --bg: #120b22; --panel: #1d1236; --card: #251747; --card-h: #2f1e5c;
+    --ink: #f3eefe; --muted: #b3a6d6; --pink: #ff4fb4; --cyan: #3ce6f0; --yellow: #ffdc3c; --green: #6dff8a;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body { background: var(--bg); color: var(--ink); font: 15px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  header { padding: 18px 16px 10px; text-align: center; background: linear-gradient(180deg, #2a1650, var(--bg)); }
+  h1 { margin: 0; font-size: 24px; letter-spacing: .5px; }
+  h1 span { color: var(--pink); text-shadow: 0 0 10px rgba(255,79,180,.6); }
+  header p { margin: 6px 0 0; color: var(--muted); font-size: 13px; }
+  .tabs { display: flex; gap: 8px; justify-content: center; padding: 8px 16px 4px; flex-wrap: wrap; }
+  .tabs button { background: var(--panel); color: var(--muted); border: 1px solid #3a2a66; border-radius: 999px; padding: 6px 12px; font: inherit; font-size: 13px; cursor: pointer; }
+  .tabs button.on { color: var(--bg); background: var(--cyan); border-color: var(--cyan); font-weight: 600; }
+  main { padding: 10px 16px 24px; display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; }
+  .card { background: var(--card); border: 1px solid #3a2a66; border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 6px; }
+  .card:hover { background: var(--card-h); }
+  .top { display: flex; align-items: center; gap: 10px; }
+  .ico { font-size: 28px; width: 40px; height: 40px; display: grid; place-items: center; background: #160d2c; border-radius: 10px; }
+  .name { font-weight: 700; font-size: 16px; }
+  .tags { display: flex; gap: 6px; flex-wrap: wrap; }
+  .tag { font-size: 11px; padding: 2px 8px; border-radius: 999px; background: #160d2c; color: var(--muted); }
+  .tag.multi { color: var(--green); }
+  .desc { color: var(--muted); font-size: 13px; flex: 1; }
+  .play { margin-top: 4px; display: block; text-align: center; text-decoration: none; padding: 8px; border-radius: 10px; font-weight: 700; font-size: 14px; cursor: pointer; border: 0; font-family: inherit; }
+  .play.here { background: var(--pink); color: #fff; }
+  .play.tab { background: transparent; color: var(--cyan); border: 1px solid var(--cyan); }
+  footer { color: var(--muted); font-size: 12px; text-align: center; padding: 0 16px 18px; }
+  #stage { position: fixed; inset: 0; background: #000; display: none; flex-direction: column; }
+  #stage.on { display: flex; }
+  #bar { display: flex; align-items: center; gap: 10px; padding: 8px 10px; background: var(--panel); }
+  #bar button, #bar a { background: var(--card); color: var(--ink); border: 1px solid #3a2a66; border-radius: 8px; padding: 6px 10px; font: inherit; font-size: 13px; cursor: pointer; text-decoration: none; }
+  #bar .t { flex: 1; font-weight: 700; }
+  #stage iframe { flex: 1; border: 0; width: 100%; background: #fff; }
+</style>
+</head>
+<body>
+<header>
+  <h1>🕹️ <span>Fliperama</span> do Escritório</h1>
+  <p>Escolha um jogo. Os jogos em grupo podem ser jogados com o time, conversando na chamada da Chill Zone.</p>
+</header>
+<div class="tabs" id="tabs">
+  <button class="on" data-f="all">Todos</button>
+  <button data-f="multi">Em grupo</button>
+  <button data-f="solo">Solo</button>
+</div>
+<main id="list"></main>
+<footer>Jogos gratuitos de sites oficiais. Os marcados com ↗ abrem numa aba nova porque o site não permite abrir aqui dentro.</footer>
+
+<div id="stage">
+  <div id="bar">
+    <button id="back">← Voltar</button>
+    <span class="t" id="title"></span>
+    <a id="newtab" target="_blank" rel="noopener">Abrir em aba ↗</a>
+  </div>
+  <iframe id="frame" allow="autoplay; fullscreen; clipboard-write" allowfullscreen></iframe>
+</div>
+
+<script>
+const GAMES = [
+  { name: "skribbl.io", ico: "✏️", url: "https://skribbl.io/", embed: true, multi: true, desc: "Um desenha, o resto adivinha. Crie uma sala privada e mande o link pro time." },
+  { name: "Codenames", ico: "🕵️", url: "https://codenames.game/", embed: true, multi: true, desc: "Dois times, dicas de uma palavra só. Ótimo para 4 a 8 pessoas." },
+  { name: "BombParty (JKLM)", ico: "💣", url: "https://jklm.fun/", embed: true, multi: true, desc: "Digite uma palavra com as letras sorteadas antes da bomba explodir. Tem português." },
+  { name: "Slither.io", ico: "🐍", url: "https://slither.io/", embed: true, multi: true, desc: "Arcade online: cresça sua cobrinha sem bater nas outras." },
+  { name: "Gartic Phone", ico: "📞", url: "https://garticphone.com/pt", embed: false, multi: true, desc: "Telefone sem fio desenhado. O favorito das confraternizações." },
+  { name: "Xadrez (Lichess)", ico: "♟️", url: "https://lichess.org/", embed: false, multi: true, desc: "Xadrez grátis: desafie um colega pelo link ou jogue contra o computador." },
+  { name: "2048", ico: "🔢", url: "https://play2048.co/", embed: false, multi: false, desc: "Junte os números até chegar no 2048. Viciante para o intervalo." },
+  { name: "TETR.IO", ico: "🧱", url: "https://tetr.io/", embed: false, multi: true, desc: "Blocos caindo, solo ou em partidas online." },
+  { name: "GeoGuessr", ico: "🌎", url: "https://www.geoguessr.com/", embed: false, multi: false, desc: "Descubra onde no mundo você está pelo Street View." },
+];
+const list = document.getElementById('list');
+function draw(filter) {
+  list.innerHTML = '';
+  for (const g of GAMES) {
+    if (filter === 'multi' && !g.multi) continue;
+    if (filter === 'solo' && g.multi) continue;
+    const c = document.createElement('div'); c.className = 'card';
+    c.innerHTML = `<div class="top"><div class="ico">${g.ico}</div><div><div class="name"></div><div class="tags"></div></div></div><div class="desc"></div>`;
+    c.querySelector('.name').textContent = g.name;
+    c.querySelector('.desc').textContent = g.desc;
+    const tags = c.querySelector('.tags');
+    const t1 = document.createElement('span'); t1.className = 'tag' + (g.multi ? ' multi' : ''); t1.textContent = g.multi ? 'em grupo' : 'solo'; tags.append(t1);
+    const btn = document.createElement(g.embed ? 'button' : 'a');
+    btn.className = 'play ' + (g.embed ? 'here' : 'tab');
+    btn.textContent = g.embed ? '▶ Jogar aqui' : 'Abrir em aba ↗';
+    if (g.embed) btn.onclick = () => openHere(g);
+    else { btn.href = g.url; btn.target = '_blank'; btn.rel = 'noopener'; }
+    c.append(btn); list.append(c);
+  }
+}
+function openHere(g) {
+  document.getElementById('title').textContent = g.name;
+  document.getElementById('newtab').href = g.url;
+  document.getElementById('frame').src = g.url;
+  document.getElementById('stage').classList.add('on');
+}
+document.getElementById('back').onclick = () => {
+  document.getElementById('frame').src = 'about:blank';
+  document.getElementById('stage').classList.remove('on');
+};
+document.getElementById('tabs').onclick = (e) => {
+  const b = e.target.closest('button'); if (!b) return;
+  for (const x of document.querySelectorAll('#tabs button')) x.classList.toggle('on', x === b);
+  draw(b.dataset.f);
+};
+draw('all');
+</script>
+</body>
+</html>
