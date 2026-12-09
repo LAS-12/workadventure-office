@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Relógio</title>
+<style>
+  /* Background = exact colour of the office wall, so the frame blends in even if the iframe is opaque. */
+  html, body { margin: 0; height: 100%; background: #efeff0; overflow: hidden; }
+  body { display: grid; place-items: center; }
+  canvas { display: block; width: min(100vw, 100vh); height: min(100vw, 100vh); image-rendering: pixelated; image-rendering: crisp-edges; }
+</style>
+</head>
+<body>
+<canvas id="c" width="36" height="36"></canvas>
+<script>
+  // Pixel-art wall clock that shows the real time in a fixed time zone (default: Brasília).
+  // Override with ?tz=Area/City, e.g. clock.html?tz=Europe/Lisbon
+  const params = new URLSearchParams(location.search);
+  const TZ = params.get('tz') || 'America/Sao_Paulo';
+  const N = 36, C = (N - 1) / 2;          // grid size and centre (17.5)
+  const cv = document.getElementById('c'), ctx = cv.getContext('2d');
+  const COL = {
+    wall: [239, 239, 240], woodD: [120, 72, 34], wood: [173, 111, 58], woodL: [211, 144, 84],
+    face: [252, 250, 244], faceS: [222, 220, 214], tick: [70, 64, 70], tickS: [150, 146, 150],
+    hand: [40, 36, 44], sec: [214, 40, 48], pin: [245, 196, 48],
+  };
+  const fmt = new Intl.DateTimeFormat('en-GB', { timeZone: TZ, hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' });
+  function now() {
+    const p = Object.fromEntries(fmt.formatToParts(new Date()).filter(x => x.type !== 'literal').map(x => [x.type, +x.value]));
+    return { h: p.hour % 24, m: p.minute, s: p.second };
+  }
+  let img;
+  function put(x, y, c) {
+    x = Math.round(x); y = Math.round(y);
+    if (x < 0 || y < 0 || x >= N || y >= N) return;
+    const i = (y * N + x) * 4; img.data[i] = c[0]; img.data[i + 1] = c[1]; img.data[i + 2] = c[2]; img.data[i + 3] = 255;
+  }
+  function line(x0, y0, x1, y1, c) {           // Bresenham, so the hands stay crisp pixels
+    x0 = Math.round(x0); y0 = Math.round(y0); x1 = Math.round(x1); y1 = Math.round(y1);
+    const dx = Math.abs(x1 - x0), dy = -Math.abs(y1 - y0), sx = x0 < x1 ? 1 : -1, sy = y0 < y1 ? 1 : -1;
+    let err = dx + dy;
+    for (;;) { put(x0, y0, c); if (x0 === x1 && y0 === y1) break; const e2 = 2 * err; if (e2 >= dy) { err += dy; x0 += sx; } if (e2 <= dx) { err += dx; y0 += sy; } }
+  }
+  function hand(angle, len, c, thick) {
+    const x = C + Math.sin(angle) * len, y = C - Math.cos(angle) * len;
+    line(C, C, x, y, c);
+    if (thick) { line(C + 0.5, C + 0.5, x + 0.5, y + 0.5, c); }
+  }
+  function draw() {
+    img = ctx.createImageData(N, N);
+    for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+      const d = Math.hypot(x - C, y - C);
+      let c = COL.wall;
+      if (d <= 17.6) c = COL.woodD;
+      if (d <= 16.6) c = (x + y < N - 4) ? COL.woodL : COL.wood;     // lit from the top-left
+      if (d <= 14.6) c = COL.face;
+      if (d <= 14.6 && d > 13.6 && x + y < N - 2) c = COL.faceS;     // inner shadow under the frame
+      put(x, y, c);
+    }
+    for (let i = 0; i < 12; i++) {                                    // hour marks
+      const a = i * Math.PI / 6, major = i % 3 === 0;
+      const r0 = major ? 10.5 : 11.8, r1 = 13.2;
+      line(C + Math.sin(a) * r0, C - Math.cos(a) * r0, C + Math.sin(a) * r1, C - Math.cos(a) * r1, major ? COL.tick : COL.tickS);
+    }
+    const t = now();
+    hand(((t.h % 12) + t.m / 60) * Math.PI / 6, 7.5, COL.hand, true);
+    hand((t.m + t.s / 60) * Math.PI / 30, 11.5, COL.hand, false);
+    hand(t.s * Math.PI / 30, 12.5, COL.sec, false);
+    put(C, C, COL.pin); put(C + 1, C, COL.pin); put(C, C + 1, COL.pin); put(C + 1, C + 1, COL.pin);
+    ctx.putImageData(img, 0, 0);
+    const hh = String(t.h).padStart(2, '0'), mm = String(t.m).padStart(2, '0');
+    document.title = `${hh}:${mm}`;
+    cv.title = `${hh}:${mm} (horário de Brasília)`;
+  }
+  draw();
+  // redraw right after each second boundary
+  (function tick() { draw(); setTimeout(tick, 1000 - (Date.now() % 1000) + 20); })();
+</script>
+</body>
+</html>
