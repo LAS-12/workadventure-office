@@ -3384,7 +3384,7 @@
             0,
             0,
             0,
-            187,
+            0,
             0,
             0,
             0,
@@ -7882,6 +7882,25 @@
               "value": 50
             }
           ]
+        },
+        {
+          "id": 68,
+          "name": "relogio",
+          "class": "website",
+          "type": "website",
+          "x": 446,
+          "y": 46,
+          "width": 36,
+          "height": 36,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "url",
+              "type": "string",
+              "value": "clock.html"
+            }
+          ]
         }
       ],
       "opacity": 1,
@@ -9231,7 +9250,7 @@
     }
   ],
   "nextlayerid": 67,
-  "nextobjectid": 68,
+  "nextobjectid": 69,
   "orientation": "orthogonal",
   "properties": [
     {
