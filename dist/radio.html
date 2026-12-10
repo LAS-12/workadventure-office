@@ -197,9 +197,6 @@ const GENRES = [
 /* ---------- estações (todas testadas tocando) ---------- */
 /*STATIONS-BEGIN*/
 const STATIONS = [
-  ['natal','Christmas Lounge','SomaFM · natal tranquilo','https://ice2.somafm.com/christmas-128-mp3'],
-  ['natal','Xmas in Frisko','SomaFM · natal alternativo','https://ice2.somafm.com/xmasinfrisko-128-mp3'],
-  ['natal',"Jolly Ol' Soul",'SomaFM · natal soul e R&B','https://ice2.somafm.com/jollysoul-128-mp3'],
   ['natal','Christmas Classics','181.FM · clássicos de natal','https://listen.181fm.com/181-xtraditional_128k.mp3'],
   ['natal','Christmas FM','canções de natal sem parar','https://xmas-node1.zip.wf/live.aac'],
   ['natal','Classical Christmas','natal clássico e corais','https://christmasfm.cdnstream1.com/2550_128.mp3'],
@@ -230,7 +227,6 @@ const STATIONS = [
   ['mpb','Alpha MPB','São Paulo','https://playerservices.streamtheworld.com/api/livestream-redirect/ALPHAMPBAAC.aac'],
   ['mpb','Joli MPB','música popular brasileira','https://stream-163.zeno.fm/mrutsyhkc3quv'],
   ['mpb','Metropolitana MPB','São Paulo','https://ice.fabricahost.com.br/metropolitanampb'],
-  ['mpb','Bossa Beyond','SomaFM · bossa nova e jazz','https://ice2.somafm.com/bossa-128-mp3'],
   ['mpb','Smooth Bossa Nova','bossa nova suave','https://live.radioart.com/fSmooth_bossa_nova.mp3'],
 
   ['forro','MGT Forró','forró e piseiro','https://cast.mgtradio.net/radio/8050/aac'],
@@ -252,35 +248,25 @@ const STATIONS = [
 
   ['pop','Capital FM','Londres · top hits','https://media-ssl.musicradio.com/CapitalMP3'],
   ['pop','Fun Radio','Bélgica · pop e dance','https://funradiobe.ice.infomaniak.ch/funradiobe-high.mp3'],
-  ['pop','PopTron','SomaFM · electropop e indie dance','https://ice2.somafm.com/poptron-128-mp3'],
-  ['pop','Covers','SomaFM · só versões cover','https://ice2.somafm.com/covers-128-mp3'],
 
   ['rock','Radio Paradise Rock','rock clássico e moderno','https://stream.radioparadise.com/rock-192'],
   ['rock','Oxygen Classic Rock','clássicos do rock','https://oxygenmusic.hu:8443/oxygenclassicrock'],
   ['rock','Megarock Radio','hard rock e clássicos','https://stream3.megarockradio.net:80/'],
-  ['rock','Left Coast 70s','SomaFM · rock dos anos 70','https://ice2.somafm.com/seventies-128-mp3'],
   ['rock','Exclusively Led Zeppelin','só Led Zeppelin','https://streaming.exclusive.radio/er-app/ledzeppelinhits/icecast.audio'],
 
-  ['metal','Metal Detector','SomaFM · do heavy ao extremo','https://ice2.somafm.com/metal-128-mp3'],
   ['metal','Radio Heavy Metal','heavy metal 320k','https://manager7.streamradio.fr:1435/stream'],
   ['metal','Exclusively Iron Maiden','só Iron Maiden','https://streaming.exclusive.radio/er/ironmaiden/icecast.audio'],
 
   ['indie','KEXP','Seattle · alternativo','https://kexp-mp3-128.streamguys1.com/kexp128.mp3'],
-  ['indie','Indie Pop Rocks!','SomaFM · indie pop','https://ice2.somafm.com/indiepop-128-mp3'],
   ['indie','FM4','Viena · alternativo','https://orf-live.ors-shoutcast.at/fm4-q1a'],
   ['indie','Radio Paradise','mix eclético sem anúncios','https://stream.radioparadise.com/mp3-192'],
-  ['indie','Digitalis','SomaFM · rock digital e indie','https://ice2.somafm.com/digitalis-128-mp3'],
 
   ['jazz','Classic Vinyl HD','jazz, swing e standards','https://icecast.walmradio.com:8443/classic'],
   ['jazz','SmoothJazz.com','smooth jazz','https://smoothjazz.cdnstream1.com/2585_128.mp3'],
-  ['jazz','Sonic Universe','SomaFM · jazz contemporâneo','https://ice2.somafm.com/sonicuniverse-128-mp3'],
-  ['jazz','Secret Agent','SomaFM · trilha de espião','https://ice2.somafm.com/secretagent-128-mp3'],
-  ['jazz','Seven Inch Soul','SomaFM · soul em vinil','https://ice2.somafm.com/7soul-128-mp3'],
   ['jazz','A Mississippi Blues','blues do delta ao rock','https://cast1.torontocast.com:4450/;?type=http&nocache=1745625391'],
   ['jazz','Funky Radio','funk dos anos 60 e 70','https://funkyradio.streamingmedia.it/audio.aac'],
   ['jazz','Disco Funk','disco, boogie e modern soul','https://discofunk.streamingmedia.it/play'],
 
-  ['hiphop','Fluid','SomaFM · hip-hop instrumental','https://ice2.somafm.com/fluid-128-mp3'],
   ['hiphop','WEFUNK','hip-hop e funk desde 1996','https://s-17.wefunkradio.com:8443/wefunk64.mp3'],
   ['hiphop','HOT 93.5 Old School','hip-hop e R&B old school','https://stream.revma.ihrhls.com/zc6841'],
   ['hiphop','Top Urbano','urbano latino e hip-hop','https://radio.dominiserver.com/proxy/topurbano?mp=/stream'],
@@ -288,31 +274,22 @@ const STATIONS = [
   ['eletro','Dance Wave!','dance, house e trance','https://dancewave.online/dance.mp3'],
   ['eletro','Intense Radio','house e techno melódico','https://secure.live-streams.nl/main'],
   ['eletro','Heart Dance','Londres · dance','https://media-ssl.musicradio.com/HeartDanceMP3'],
-  ['eletro','Beat Blender','SomaFM · deep house','https://ice2.somafm.com/beatblender-128-mp3'],
   ['eletro','Frisky','progressive e deep house','https://stream.frisky.friskyradio.com/frisky_mp3_high'],
   ['eletro','REYFM Houseparty','house para animar','https://listen.reyfm.de/houseparty_192kbps.mp3'],
-  ['eletro','The Trip','SomaFM · progressive e trance','https://ice2.somafm.com/thetrip-128-mp3'],
   ['eletro','Brokenbeats','drum and bass atmosférico','https://stream.brokenbeats.net/tune'],
-  ['eletro','Dub Step Beyond','SomaFM · dubstep','https://ice2.somafm.com/dubstep-128-mp3'],
 
   ['synth','Nightride FM','synthwave e outrun','https://stream.nightride.fm/nightride.mp3'],
   ['synth','Chillsynth','synthwave relaxante','https://stream.nightride.fm/chillsynth.mp3'],
   ['synth','Synthradio','new wave e synth','https://live.synth-radio.ru/live192'],
-  ['synth','Vaporwaves','SomaFM · vaporwave','https://ice2.somafm.com/vaporwaves-128-mp3'],
 
   ['lofi','Lo-fi Beats','laut.fm · beats para focar','https://stream.laut.fm/lofi'],
   ['lofi','REYFM Lo-fi','lo-fi hip-hop','https://listen.reyfm.de/lofi_128kbps.mp3'],
   ['lofi','ISEKOI Chill','chill e downtempo','https://public.isekoi-radio.com/listen/chill/radio.mp3'],
-  ['lofi','Groove Salad','SomaFM · downtempo clássico','https://ice2.somafm.com/groovesalad-128-mp3'],
-  ['lofi','Lush','SomaFM · vocais suaves','https://ice2.somafm.com/lush-128-mp3'],
   ['lofi','Smooth Chill','Londres · chill','https://media-ssl.musicradio.com/ChillMP3'],
   ['lofi','Radio Paradise Mellow','mellow e acústico','https://stream.radioparadise.com/mellow-192'],
   ['lofi','Chillharmonie','piano, jazz e new age','https://chillharmonie.stream.laut.fm/chillharmonie'],
 
   ['relax','Som de Chuva','chuva com música calma','https://maggie.torontocast.com:2020/stream/natureradiorain'],
-  ['relax','Drone Zone','SomaFM · ambiente atmosférico','https://ice2.somafm.com/dronezone-128-mp3'],
-  ['relax','Deep Space One','SomaFM · ambiente espacial','https://ice2.somafm.com/deepspaceone-128-mp3'],
-  ['relax','Space Station','SomaFM · ambiente eletrônico','https://ice2.somafm.com/spacestation-128-mp3'],
   ['relax','Solo Piano','piano solo relaxante','https://pianosolo.streamguys1.com/pianosolo48.aac'],
 
   ['classica','WQXR','Nova York · música clássica','https://stream.wqxr.org/wqxr'],
@@ -320,27 +297,21 @@ const STATIONS = [
   ['classica','Movie Soundtracks','trilhas sonoras de filmes','https://strm112.1.fm/moviesoundtracks_mobile_mp3'],
   ['classica','Klassik Radio Movie','trilhas orquestradas','https://live.streams.klassikradio.de/klassikradio-movie'],
 
-  ['latina','Heavyweight Reggae','SomaFM · reggae e ska','https://ice2.somafm.com/reggae-128-mp3'],
   ['latina','Latina Reggaeton','reggaeton','https://latinareggaeton.ice.infomaniak.ch/latinareggaeton.mp3'],
   ['latina','Cumbia 90s','cumbia dos anos 90','https://emiteradio.com/proxy/cumbia90s?mp=/stream'],
   ['latina','La 100','Buenos Aires · 99,9','https://playerservices.streamtheworld.com/api/livestream-redirect/FM999_56.mp3'],
 
   ['retro','Heart 80s','Londres · hits dos anos 80','https://media-ssl.musicradio.com/Heart80sMP3'],
   ['retro','Heart 90s','Londres · hits dos anos 90','https://media-ssl.musicradio.com/Heart90sMP3'],
-  ['retro','Underground 80s','SomaFM · new wave e synthpop','https://ice2.somafm.com/u80s-128-mp3'],
   ['retro','Oxygen 80s','hits dos anos 80','https://oxygenmusic.hu:8443/oxygenthe80shits'],
   ['retro','Super 70s','181.FM · anos 70','https://listen.181fm.com/181-70s_128k.mp3'],
   ['retro','Dance Wave Retro','dance dos anos 90','https://dancewave.online/retrodance.mp3'],
 
   ['country','Radio Country Live','country atual','https://streaming.radiostreamlive.com/radiocountrylive_devices'],
   ["country","Kickin' Country",'181.FM · country','https://listen.181fm.com/181-kickincountry_128k.mp3'],
-  ['country','Boot Liquor','SomaFM · americana','https://ice2.somafm.com/bootliquor-128-mp3'],
-  ['country','Folk Forward','SomaFM · folk e indie folk','https://ice2.somafm.com/folkfwd-128-mp3'],
-  ['country','ThistleRadio','SomaFM · celta','https://ice2.somafm.com/thistle-128-mp3'],
   ['country','Celtcast','folk celta e viking','https://caster04.streampakket.com/proxy/8982/CeltCast'],
 
   ['mundo','Radio Paradise World','músicas do mundo','https://stream.radioparadise.com/global-192'],
-  ['mundo','Suburbs of Goa','SomaFM · Índia e desi','https://ice2.somafm.com/suburbsofgoa-128-mp3'],
   ['mundo','K-Pop Hits','só K-pop','https://kpop.onlyhit.us/play'],
   ['mundo','SBS PopAsia','Austrália · pop asiático','https://sbs-ice.streamguys1.com/sbs-popasia-sbs-web'],
   ['mundo','J-Pop Hits','só J-pop','https://j.onlyhit.us/play'],
@@ -349,7 +320,7 @@ const STATIONS = [
 /*STATIONS-END*/
 
 const KEY = 'radioStation';
-const DEFAULT_ID = 'natal-christmas-lounge';
+const DEFAULT_ID = 'natal-christmas-classics';
 const SIZE_FULL = { width: '340px', height: '520px' };
 const SIZE_MINI = { width: '300px', height: '62px' };
 
@@ -509,42 +480,52 @@ function applyVol() {
   $('btnMute').innerHTML = IC_VOL(muted || vol === 0 ? 0 : vol < 50 ? 1 : 2);
 }
 
+// Cada tentativa de tocar tem um número: avisos atrasados de uma tentativa antiga
+// (erro do play() + evento 'error' da mesma falha, watchdog) contam uma vez só.
+let attempt = 0, retryT = 0;
+
 function startAudio() {
   if (!cur) return;
-  clearTimeout(watchdog);
+  clearTimeout(watchdog); clearTimeout(retryT);
   if (mode === 'mock') { setStatus('playing'); return; }
+  const my = ++attempt;
   audio.src = cur.u;
   applyVol();
   setStatus('loading');
   const p = audio.play();
   if (p && p.catch) p.catch((err) => {
+    if (my !== attempt) return;
     if (err && err.name === 'NotAllowedError') { clearTimeout(watchdog); setStatus('blocked'); }
-    else if (!(err && err.name === 'AbortError')) fail();
+    else if (!(err && err.name === 'AbortError')) fail(my);
   });
-  watchdog = setTimeout(() => { if (status === 'loading') fail(); }, 15000);
+  watchdog = setTimeout(() => { if (status === 'loading') fail(my); }, 15000);
 }
 
 function stopAudio() {
-  clearTimeout(watchdog);
+  clearTimeout(watchdog); clearTimeout(retryT);
+  attempt++;
   audio.pause();
   audio.removeAttribute('src');
   audio.load();
 }
 
-function fail() {
-  clearTimeout(watchdog);
+function fail(a) {
+  if (a !== attempt) return;
+  stopAudio();
   if (!on) return;
-  if (retries < 1) { retries++; stopAudio(); setStatus('loading'); setTimeout(() => { if (on && status !== 'playing') startAudio(); }, 1500); return; }
-  stopAudio(); setStatus('error');
+  // queda passageira: tenta de novo mais duas vezes antes de dizer que está fora do ar
+  if (retries < 2) { retries++; setStatus('loading'); retryT = setTimeout(() => { if (on) startAudio(); }, 1500 * retries); return; }
+  setStatus('error');
 }
 
 audio.addEventListener('playing', () => { clearTimeout(watchdog); retries = 0; setStatus('playing'); });
 audio.addEventListener('waiting', () => {
   if (!on || status !== 'playing') return;
   setStatus('loading');
-  clearTimeout(watchdog); watchdog = setTimeout(() => { if (status === 'loading') fail(); }, 20000);
+  const my = attempt;
+  clearTimeout(watchdog); watchdog = setTimeout(() => { if (status === 'loading') fail(my); }, 20000);
 });
-audio.addEventListener('error', () => { if (on && audio.getAttribute('src')) fail(); });
+audio.addEventListener('error', () => { if (on && audio.getAttribute('src')) fail(attempt); });
 audio.addEventListener('ended', () => { if (on) startAudio(); });
 
 function togglePlay() {
