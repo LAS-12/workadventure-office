@@ -170,6 +170,17 @@ WA.onInit().then(async () => {
         insideMeetingRoom = false;
     });
 
+    // Rádio compartilhada da Chill Zone: o player abre ao entrar e fecha ao sair
+    WA.room.area.onEnter('jitsiChillZone').subscribe(() => {
+        insideChillZone = true;
+        openRadio();
+    });
+
+    WA.room.area.onLeave('jitsiChillZone').subscribe(() => {
+        insideChillZone = false;
+        closeRadio();
+    });
+
     // Listen to cabin ring events
     WA.event.on('ring_cabin').subscribe((event) => {
         const data = event.data as { cabinId: number; caller: string } | undefined;
@@ -265,6 +276,44 @@ function ringCabin(cabinId: number) {
             ringCabin(cabinId);
         }
     });
+}
+
+// ---------- Rádio compartilhada (public/radio.html) ----------
+// A estação fica na variável "radioStation" do mapa, então todos na sala ouvem a mesma.
+let insideChillZone = false;
+let radioWebsite: Awaited<ReturnType<typeof WA.ui.website.open>> | null = null;
+let radioOpening = false;
+
+async function openRadio() {
+    if (radioWebsite || radioOpening) return;
+    radioOpening = true;
+    try {
+        const site = await WA.ui.website.open({
+            url: new URL('radio.html', WA.room.mapURL).toString(),
+            visible: true,
+            allowApi: true,
+            allowPolicy: 'autoplay',
+            position: { vertical: 'bottom', horizontal: 'left' },
+            size: { width: '340px', height: '520px' },
+            margin: { left: '12px', bottom: '12px' },
+        });
+        if (insideChillZone) {
+            radioWebsite = site;
+        } else {
+            // saiu da sala enquanto o player abria
+            await site.close();
+        }
+    } catch (e) {
+        console.error('Rádio: não consegui abrir o player', e);
+    } finally {
+        radioOpening = false;
+    }
+}
+
+function closeRadio() {
+    const site = radioWebsite;
+    radioWebsite = null;
+    if (site) site.close().catch(e => console.error(e));
 }
 
 function ringMeetingRoom() {
