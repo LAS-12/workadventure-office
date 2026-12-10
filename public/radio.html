@@ -342,7 +342,7 @@ const LS = {
 let mode = 'boot';           // 'wa' (compartilhada) | 'local' | 'mock'
 let me = 'Você';
 let cur = null, curBy = null, curAt = 0;
-let on = LS.get('on', true); // pausa é pessoal
+let on = true;              // pausa é pessoal e vale só até você sair da Chill Zone
 let vol = LS.get('vol', 45);
 let muted = false;
 let status = 'boot';         // boot | loading | playing | idle | blocked | error
@@ -530,7 +530,7 @@ audio.addEventListener('ended', () => { if (on) startAudio(); });
 
 function togglePlay() {
   if (on && (status === 'blocked' || status === 'error')) { retries = 0; startAudio(); return; }
-  on = !on; LS.set('on', on);
+  on = !on;
   if (on) { retries = 0; startAudio(); } else { stopAudio(); setStatus('idle'); }
 }
 
@@ -560,11 +560,11 @@ function apply(v, announce) {
 
 function choose(id) {
   if (cur && id === cur.id) {
-    if (!on || status === 'error' || status === 'blocked') { on = true; LS.set('on', true); retries = 0; startAudio(); }
+    if (!on || status === 'error' || status === 'blocked') { on = true; retries = 0; startAudio(); }
     return;
   }
   const v = { id, by: me, at: Date.now() };
-  if (!on) { on = true; LS.set('on', true); }
+  if (!on) on = true;
   apply(v, false);
   if (mode === 'wa') {
     WA.state.saveVariable(KEY, v).catch((e) => { console.warn('[rádio] falha ao compartilhar', e); toast('⚠️', ['Não consegui avisar a sala; só você ouviu a troca.']); });
@@ -586,7 +586,6 @@ function shuffle() {
 /* ---------- minimizar ---------- */
 async function setMini(m) {
   document.body.classList.toggle('mini', m);
-  LS.set('mini', m);
   if (mode !== 'wa') return;
   try {
     const all = await WA.ui.website.getAll();
@@ -669,13 +668,13 @@ setInterval(renderWho, 30000);
     renderBadge();
     apply(WA.state.loadVariable(KEY), false);
     WA.state.onVariableChange(KEY).subscribe((v) => apply(v, true));
-    if (LS.get('mini', false)) setMini(true);
+    // toda vez que alguém chega na Chill Zone o painel abre inteiro e tocando;
+    // minimizar e pausar valem só até sair do tapete (o volume fica guardado)
   } else {
     mode = 'local';
     renderBadge();
     $('ft').textContent = '🎧 Fora do escritório virtual: a rádio toca só para você';
     apply(LS.get('station', null), false);
-    if (LS.get('mini', false)) document.body.classList.add('mini');
   }
   if (!on) setStatus('idle');
 })();
