@@ -1,0 +1,703 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rádio Escalade</title>
+<style>
+:root{--g1:#e11d48;--g2:#16a34a;--txt:#f5f3ff;--mut:#a7a1cf;--line:#ffffff1c;--acc:#ff4fa3;--acc2:#4fe3ff}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;background:transparent}
+body{font:13px/1.35 "Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif;color:var(--txt);-webkit-font-smoothing:antialiased;user-select:none}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;outline:none}
+svg{display:block}
+.app{position:relative;height:100%;display:flex;flex-direction:column;overflow:hidden;border-radius:18px;border:1px solid #ffffff26;
+  background:
+    radial-gradient(120% 55% at 0% 0%,color-mix(in srgb,var(--g1) 38%,transparent),transparent 72%),
+    radial-gradient(90% 50% at 100% 6%,color-mix(in srgb,var(--g2) 30%,transparent),transparent 72%),
+    linear-gradient(170deg,#1e1842 0%,#100d24 55%,#0a0817 100%)}
+/* cabeçalho */
+.hd{display:flex;align-items:center;gap:9px;padding:10px 8px 4px 13px}
+.hd .logo{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;font-size:17px;background:#ffffff14;box-shadow:inset 0 0 0 1px #ffffff1f}
+.hd .t{flex:1;min-width:0}
+.hd .t b{display:block;font-size:14.5px;letter-spacing:.2px}
+.live{display:flex;align-items:center;gap:6px;font-size:10px;color:var(--mut);text-transform:uppercase;letter-spacing:.9px;white-space:nowrap}
+.live i{width:7px;height:7px;border-radius:50%;background:#ff3b5c;animation:pulse 1.8s infinite}
+.ib{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;color:var(--mut)}
+.ib:hover{background:#ffffff16;color:var(--txt)}
+/* tocando agora */
+.np{margin:6px 12px 0;padding:12px;border-radius:15px;background:#0000003d;border:1px solid var(--line);display:flex;gap:13px;align-items:center}
+.disc{width:66px;height:66px;flex:none;border-radius:50%;position:relative;
+  background:radial-gradient(circle,#0b0b0b 0 9%,transparent 10%),repeating-radial-gradient(circle,#161616 0 1.5px,#232323 1.5px 3px);
+  box-shadow:0 0 0 2px #ffffff12,0 8px 20px #0009}
+.disc::after{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 30deg,transparent 0 12%,#ffffff1a 16%,transparent 22% 62%,#ffffff12 66%,transparent 72%)}
+.disc .lbl{position:absolute;inset:19px;border-radius:50%;display:grid;place-items:center;font-size:15px;background:linear-gradient(135deg,var(--g1),var(--g2));box-shadow:0 0 0 2px #0006}
+.playing .disc{animation:spin 3.4s linear infinite}
+.meta{flex:1;min-width:0}
+.genre{font-size:10.5px;text-transform:uppercase;letter-spacing:1.1px;color:var(--acc2);font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.name{font-size:17px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
+.sub{font-size:12px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stat{margin-top:7px;display:flex;align-items:center;gap:7px;font-size:11px;color:var(--mut);min-height:16px}
+.stat .skip{margin-left:auto;font-size:11px;padding:2px 8px;border-radius:9px;background:#ffffff18;color:var(--txt)}
+.stat .skip:hover{background:#ffffff2c}
+.eq{display:flex;align-items:flex-end;gap:2px;height:13px;width:23px}
+.eq i{flex:1;height:3px;border-radius:1px;background:linear-gradient(var(--acc2),var(--acc))}
+.playing .eq i{animation:eq .8s ease-in-out infinite alternate}
+.eq i:nth-child(2){animation-delay:-.45s!important;animation-duration:.65s!important}
+.eq i:nth-child(3){animation-delay:-.2s!important;animation-duration:.9s!important}
+.eq i:nth-child(4){animation-delay:-.6s!important;animation-duration:.7s!important}
+.eq i:nth-child(5){animation-delay:-.1s!important;animation-duration:.85s!important}
+.err .stat{color:#ffb4c0}
+.who{margin:7px 15px 0;font-size:11.5px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-height:16px}
+.who b{color:var(--txt);font-weight:600}
+/* controles */
+.ctl{display:flex;align-items:center;gap:7px;padding:9px 12px 2px}
+.cb{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:#ffffff12;color:var(--txt);flex:none;transition:transform .12s,background .15s}
+.cb:hover{background:#ffffff26}
+.cb:active{transform:scale(.92)}
+.cb.play{width:48px;height:48px;background:linear-gradient(135deg,var(--acc),#ff9a3c);box-shadow:0 5px 18px color-mix(in srgb,var(--acc) 55%,transparent)}
+.cb.play:hover{filter:brightness(1.08)}
+.nudge .cb.play{animation:nudge 1.1s ease-in-out infinite}
+.vol{flex:1;display:flex;align-items:center;gap:7px;margin-left:3px;min-width:0;color:var(--mut)}
+.vol button{color:var(--mut)}
+.vol button:hover{color:var(--txt)}
+input[type=range]{-webkit-appearance:none;appearance:none;flex:1;min-width:0;height:4px;border-radius:3px;background:linear-gradient(90deg,var(--acc2) var(--p,50%),#ffffff26 var(--p,50%));outline:none;cursor:pointer}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:13px;height:13px;border-radius:50%;background:#fff;box-shadow:0 0 0 3px #ffffff30}
+input[type=range]::-moz-range-thumb{width:13px;height:13px;border:0;border-radius:50%;background:#fff}
+/* busca + estilos */
+.search{margin:10px 12px 0;position:relative}
+.search svg{position:absolute;left:10px;top:9px;color:var(--mut)}
+.search input{width:100%;height:32px;border-radius:10px;border:1px solid var(--line);background:#00000038;color:var(--txt);padding:0 10px 0 31px;font:inherit;outline:none}
+.search input:focus{border-color:#ffffff40}
+.search input::placeholder{color:#8f89b8}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:8px 12px 6px;scrollbar-width:none;scroll-behavior:smooth}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;height:28px;padding:0 10px;border-radius:14px;background:#ffffff12;border:1px solid transparent;font-size:12px;display:flex;align-items:center;gap:5px;white-space:nowrap;color:#e2defa}
+.chip:hover{background:#ffffff22}
+.chip.on{background:linear-gradient(135deg,var(--c1),var(--c2));border-color:#ffffff45;color:#fff;font-weight:600;text-shadow:0 1px 2px #0007}
+.chip small{opacity:.65;font-size:10.5px;font-weight:400}
+/* lista */
+.list{flex:1;overflow-y:auto;padding:0 7px 6px;min-height:0}
+.list::-webkit-scrollbar{width:6px}
+.list::-webkit-scrollbar-thumb{background:#ffffff26;border-radius:3px}
+.st{display:flex;align-items:center;gap:10px;padding:6px 8px;border-radius:11px;cursor:pointer}
+.st:hover{background:#ffffff12}
+.st.cur{background:linear-gradient(90deg,color-mix(in srgb,var(--acc) 26%,transparent),#ffffff08)}
+.st .ic{width:32px;height:32px;border-radius:9px;display:grid;place-items:center;font-size:15px;flex:none;background:linear-gradient(135deg,var(--c1),var(--c2));box-shadow:inset 0 0 0 1px #ffffff25}
+.st .tx{flex:1;min-width:0}
+.st .tx b{display:block;font-weight:600;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.st .tx span{display:block;font-size:11px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.st .go{font-size:10.5px;color:var(--acc2);opacity:0;white-space:nowrap}
+.st:hover .go{opacity:1}
+.st.cur .go{display:none}
+.st .eq{display:none}
+.st.cur .eq{display:flex}
+.empty{padding:22px 10px;text-align:center;color:var(--mut)}
+.ft{padding:7px 12px 9px;font-size:10.5px;color:var(--mut);text-align:center;border-top:1px solid var(--line);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* aviso de troca */
+.toast{position:absolute;left:10px;right:10px;bottom:40px;z-index:9;padding:10px 12px;border-radius:13px;background:#14112bf2;border:1px solid #ffffff2e;box-shadow:0 10px 30px #000a;display:flex;gap:9px;align-items:center;font-size:12.5px;opacity:0;transform:translateY(10px) scale(.98);transition:opacity .25s,transform .25s;pointer-events:none}
+.toast.show{opacity:1;transform:none}
+.toast .e{font-size:19px}
+.toast b{font-weight:700}
+/* modo mini */
+.minibar{display:none;align-items:center;gap:10px;height:100%;padding:0 8px 0 10px}
+.mini .minibar{display:flex}
+.mini .hd,.mini .np,.mini .who,.mini .ctl,.mini .search,.mini .chips,.mini .list,.mini .ft{display:none}
+.mini .app{border-radius:16px}
+.minibar .disc{width:42px;height:42px}
+.minibar .disc .lbl{inset:12px;font-size:10px}
+.minibar .meta b{display:block;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.minibar .msub{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--mut);white-space:nowrap;overflow:hidden;margin-top:2px}
+.minibar .msub .eq{flex:none}
+.minibar .cb.play{width:38px;height:38px}
+.mini .toast{top:4px;bottom:auto;left:6px;right:6px;padding:7px 10px;font-size:11.5px}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes eq{0%{height:3px}100%{height:13px}}
+@keyframes pulse{0%{box-shadow:0 0 0 0 #ff3b5c99}70%{box-shadow:0 0 0 7px #ff3b5c00}100%{box-shadow:0 0 0 0 #ff3b5c00}}
+@keyframes nudge{0%,100%{transform:scale(1)}50%{transform:scale(1.1)}}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+  <header class="hd">
+    <div class="logo">📻</div>
+    <div class="t"><b>Rádio Escalade</b><div class="live"><i></i><span id="badge">ao vivo · conectando…</span></div></div>
+    <button class="ib" id="btnMin" title="Minimizar"><svg width="16" height="16" viewBox="0 0 16 16"><path d="M3 8h10" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+  </header>
+
+  <section class="np">
+    <div class="disc"><span class="lbl" id="npEmoji">📻</span></div>
+    <div class="meta">
+      <div class="genre" id="npGenre">—</div>
+      <div class="name" id="npName">Sintonizando…</div>
+      <div class="sub" id="npSub">&nbsp;</div>
+      <div class="stat"><span class="eq"><i></i><i></i><i></i><i></i><i></i></span><span id="npStat">conectando…</span><button class="skip" id="btnSkip" hidden>Pular ⏭</button></div>
+    </div>
+  </section>
+  <div class="who" id="who">&nbsp;</div>
+
+  <div class="ctl">
+    <button class="cb" id="btnPrev" title="Estação anterior (muda para todos)"><svg width="16" height="16" viewBox="0 0 16 16"><path d="M3 2v12M14 2.5v11L5.5 8z" stroke="currentColor" stroke-width="2" fill="currentColor" stroke-linejoin="round"/></svg></button>
+    <button class="cb play" id="btnPlay" title="Tocar / pausar (só para você)"></button>
+    <button class="cb" id="btnNext" title="Próxima estação (muda para todos)"><svg width="16" height="16" viewBox="0 0 16 16"><path d="M13 2v12M2 2.5v11L10.5 8z" stroke="currentColor" stroke-width="2" fill="currentColor" stroke-linejoin="round"/></svg></button>
+    <button class="cb" id="btnShuffle" title="Estação surpresa (muda para todos)"><svg width="17" height="17" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M1.5 4h2.6c2.6 0 4 8 6.6 8h3.8M1.5 12h2.6c1.1 0 1.9-1.4 2.6-3M10.7 4h3.8M12.5 2l2 2-2 2M12.5 10l2 2-2 2"/></svg></button>
+    <div class="vol">
+      <button id="btnMute" title="Silenciar"></button>
+      <input type="range" id="vol" min="0" max="100" step="1" aria-label="Volume">
+    </div>
+  </div>
+
+  <div class="search">
+    <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="7" cy="7" r="5"/><path d="M11 11l3.5 3.5"/></svg>
+    <input id="q" type="search" placeholder="Buscar estação ou estilo…" autocomplete="off" spellcheck="false">
+  </div>
+  <nav class="chips" id="chips"></nav>
+  <div class="list" id="list"></div>
+  <div class="ft" id="ft">🔁 A troca vale para todos · pausa e volume são só seus</div>
+
+  <div class="minibar">
+    <div class="disc"><span class="lbl" id="mEmoji">📻</span></div>
+    <div class="meta" style="flex:1;min-width:0"><b id="mName">Rádio Escalade</b><div class="msub"><span class="eq"><i></i><i></i><i></i><i></i><i></i></span><span id="mSub"></span></div></div>
+    <button class="cb play" id="mPlay" title="Tocar / pausar"></button>
+    <button class="ib" id="btnMax" title="Abrir a rádio"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10l4-4 4 4"/></svg></button>
+  </div>
+
+  <div class="toast" id="toast"><span class="e" id="tE">🎶</span><span id="tT"></span></div>
+</div>
+
+<script>
+'use strict';
+/* ---------- estilos ---------- */
+const GENRES = [
+  ['natal',     '🎄', 'Natal',              '#e11d48', '#16a34a'],
+  ['br',        '📻', 'FMs do Brasil',      '#16a34a', '#eab308'],
+  ['sertanejo', '🤠', 'Sertanejo',          '#b45309', '#f59e0b'],
+  ['pagode',    '🥁', 'Pagode & Samba',     '#ea580c', '#facc15'],
+  ['mpb',       '🌴', 'MPB & Bossa',        '#0d9488', '#84cc16'],
+  ['forro',     '🪗', 'Forró',              '#c2410c', '#e11d48'],
+  ['hitsbr',    '🔥', 'Hits BR & Rap',      '#db2777', '#f97316'],
+  ['gospel',    '🙏', 'Gospel',             '#4f46e5', '#93c5fd'],
+  ['flashback', '📼', 'Flashback',          '#9333ea', '#f472b6'],
+  ['pop',       '⭐', 'Pop',                '#ec4899', '#8b5cf6'],
+  ['rock',      '🎸', 'Rock',               '#dc2626', '#52525b'],
+  ['metal',     '🤘', 'Metal',              '#3f3f46', '#b91c1c'],
+  ['indie',     '🎧', 'Indie & Alternativo','#0ea5e9', '#a855f7'],
+  ['jazz',      '🎷', 'Jazz, Blues & Soul', '#b45309', '#7c2d12'],
+  ['hiphop',    '🎤', 'Hip-hop & R&B',      '#7c3aed', '#f59e0b'],
+  ['eletro',    '💿', 'Eletrônica',         '#06b6d4', '#d946ef'],
+  ['synth',     '🌆', 'Synthwave',          '#f43f5e', '#7c3aed'],
+  ['lofi',      '☕', 'Lo-fi & Chill',      '#8b5cf6', '#38bdf8'],
+  ['relax',     '🌧️', 'Relax & Natureza',   '#0f766e', '#38bdf8'],
+  ['classica',  '🎻', 'Clássica & Trilhas', '#a16207', '#fbbf24'],
+  ['latina',    '💃', 'Latina & Reggae',    '#16a34a', '#ef4444'],
+  ['retro',     '🕺', 'Anos 70, 80 e 90',   '#f472b6', '#22d3ee'],
+  ['country',   '🌾', 'Country & Folk',     '#a16207', '#65a30d'],
+  ['mundo',     '🌏', 'Mundo & Ásia',       '#0284c7', '#f43f5e'],
+];
+/* ---------- estações (todas testadas tocando) ---------- */
+/*STATIONS-BEGIN*/
+const STATIONS = [
+  ['natal','Christmas Lounge','SomaFM · natal tranquilo','https://ice2.somafm.com/christmas-128-mp3'],
+  ['natal','Xmas in Frisko','SomaFM · natal alternativo','https://ice2.somafm.com/xmasinfrisko-128-mp3'],
+  ['natal',"Jolly Ol' Soul",'SomaFM · natal soul e R&B','https://ice2.somafm.com/jollysoul-128-mp3'],
+  ['natal','Christmas Classics','181.FM · clássicos de natal','https://listen.181fm.com/181-xtraditional_128k.mp3'],
+  ['natal','Christmas FM','canções de natal sem parar','https://xmas-node1.zip.wf/live.aac'],
+  ['natal','Classical Christmas','natal clássico e corais','https://christmasfm.cdnstream1.com/2550_128.mp3'],
+  ['natal','Christmas Smooth Jazz','181.FM · natal em jazz','https://listen.181fm.com/181-xsmooth_128k.mp3'],
+
+  ['br','Antena 1','São Paulo · 94,7','https://hd-antena1.crossradio.com.br/stream/2;'],
+  ['br','Alpha FM','São Paulo · 101,7','https://playerservices.streamtheworld.com/api/livestream-redirect/RADIO_ALPHAFM_ADP.aac'],
+  ['br','Jovem Pan FM','Florianópolis','https://live.paineldj.com.br/proxy/jfloripa?mp=/stream'],
+  ['br','Mix FM','Porto Alegre','https://playerservices.streamtheworld.com/api/livestream-redirect/MIXFM_POAAAC.aac'],
+  ['br','Kiss FM','São Paulo · 102,1 · classic rock','https://playerservices.streamtheworld.com/api/livestream-redirect/RADIO_KISSFM_ADP.aac'],
+  ['br','89 A Rádio Rock','São Paulo · 89,1','https://playerservices.streamtheworld.com/api/livestream-redirect/RADIO_89FM_ADP.aac'],
+  ['br','Nova Brasil FM','São Paulo · 89,7 · MPB','https://playerservices.streamtheworld.com/api/livestream-redirect/NOVABRASIL_SpAAC.aac?dist=cadena-app'],
+  ['br','Rádio Disney','São Paulo · 91,3','https://playerservices.streamtheworld.com/api/livestream-redirect/DISNEY_BRA_SP_ADP.aac'],
+  ['br','Massa FM','São Paulo · 92,9','https://stm01.virtualcast.com.br:8000/massasaopaulo'],
+  ['br','Metropolitana FM','São Paulo · 98,5','https://ice.fabricahost.com.br/metropolitana985sp'],
+  ['br','Eldorado FM','São Paulo · 107,3','https://playerservices.streamtheworld.com/api/livestream-redirect/RADIO_ELDORADOAAC.aac'],
+  ['br','Piatã FM','Salvador · 94,3','https://streaming.livespanel.com:9430/stream'],
+
+  ['sertanejo','Buteco Sertanejo','modão, romântica e anos 90','https://stream.zeno.fm/6kumndewqbruv'],
+  ['sertanejo','Sertaneja 106.7','sertanejo 24h','https://sc4s.cdn.upx.com:8067/stream'],
+  ['sertanejo','Metropolitana Sertanejo','São Paulo','https://ice.fabricahost.com.br/metrospsertanejo'],
+  ['sertanejo','Café Viola','sertanejo raiz e moda de viola','https://stm6.xcast.com.br:9328/;?1685284162874'],
+
+  ['pagode','Hunter Pagode','pagode 24h','https://live.hunter.fm/pagode_normal'],
+  ['pagode','FM O Dia','Rio de Janeiro · samba e pagode','https://wz7.servidoresbrasil.com:8274/stream'],
+  ['pagode','Samba FM','samba de raiz','https://hts01.brascast.com:8428/stream'],
+
+  ['mpb','Alpha MPB','São Paulo','https://playerservices.streamtheworld.com/api/livestream-redirect/ALPHAMPBAAC.aac'],
+  ['mpb','Joli MPB','música popular brasileira','https://stream-163.zeno.fm/mrutsyhkc3quv'],
+  ['mpb','Metropolitana MPB','São Paulo','https://ice.fabricahost.com.br/metropolitanampb'],
+  ['mpb','Bossa Beyond','SomaFM · bossa nova e jazz','https://ice2.somafm.com/bossa-128-mp3'],
+  ['mpb','Smooth Bossa Nova','bossa nova suave','https://live.radioart.com/fSmooth_bossa_nova.mp3'],
+
+  ['forro','MGT Forró','forró e piseiro','https://cast.mgtradio.net/radio/8050/aac'],
+  ['forro','Rádio Forró','forró pé de serra e xote','https://stm5.painelcast.com:7600/stream'],
+
+  ['hitsbr','Hunter Hits Brasil','os hits do momento','https://live.hunter.fm/hitsbrasil_normal'],
+  ['hitsbr','MGT Brasil Hits','sucessos nacionais','https://cast.mgtradio.net/radio/8030/aac'],
+  ['hitsbr','Rádio Rap Brasil','rap nacional','https://stream.zeno.fm/7c83b37e32quv'],
+
+  ['gospel','MGT Gospel','louvor 24h','https://cast.mgtradio.net/radio/8040/aac'],
+  ['gospel','Melodia FM','Rio de Janeiro · 97,5','https://server01.ouvir.radio.br:8033/stream'],
+  ['gospel','PorDeus.fm','gospel contemporâneo','https://stream.zenolive.com/92ptm8uua2zuv.aac'],
+  ['gospel','Teomidia Instrumental','louvor instrumental','https://usa3.fastcast4u.com/proxy/teomidiainstr?mp=/1'],
+
+  ['flashback','Fita Cassete','flashback adulto','https://server01.ouvir.radio.br:8018/stream'],
+  ['flashback','Studio Flashback','anos 70, 80, 90 e 2000','https://stream-163.zeno.fm/6gv76f1xruquv?zs=SvdWy-tsTtCXPZ9IZC0ASA'],
+  ['flashback','Melodia Flashback','românticas inesquecíveis','https://stream.zeno.fm/7rhq4yeeoh7uv'],
+  ['flashback','Amigos do Flashback','dance e pop das antigas','https://stm4.voxhd.com.br:7086/;'],
+
+  ['pop','Capital FM','Londres · top hits','https://media-ssl.musicradio.com/CapitalMP3'],
+  ['pop','Fun Radio','Bélgica · pop e dance','https://funradiobe.ice.infomaniak.ch/funradiobe-high.mp3'],
+  ['pop','PopTron','SomaFM · electropop e indie dance','https://ice2.somafm.com/poptron-128-mp3'],
+  ['pop','Covers','SomaFM · só versões cover','https://ice2.somafm.com/covers-128-mp3'],
+
+  ['rock','Radio Paradise Rock','rock clássico e moderno','https://stream.radioparadise.com/rock-192'],
+  ['rock','Oxygen Classic Rock','clássicos do rock','https://oxygenmusic.hu:8443/oxygenclassicrock'],
+  ['rock','Megarock Radio','hard rock e clássicos','https://stream3.megarockradio.net:80/'],
+  ['rock','Left Coast 70s','SomaFM · rock dos anos 70','https://ice2.somafm.com/seventies-128-mp3'],
+  ['rock','Exclusively Led Zeppelin','só Led Zeppelin','https://streaming.exclusive.radio/er-app/ledzeppelinhits/icecast.audio'],
+
+  ['metal','Metal Detector','SomaFM · do heavy ao extremo','https://ice2.somafm.com/metal-128-mp3'],
+  ['metal','Radio Heavy Metal','heavy metal 320k','https://manager7.streamradio.fr:1435/stream'],
+  ['metal','Exclusively Iron Maiden','só Iron Maiden','https://streaming.exclusive.radio/er/ironmaiden/icecast.audio'],
+
+  ['indie','KEXP','Seattle · alternativo','https://kexp-mp3-128.streamguys1.com/kexp128.mp3'],
+  ['indie','Indie Pop Rocks!','SomaFM · indie pop','https://ice2.somafm.com/indiepop-128-mp3'],
+  ['indie','FM4','Viena · alternativo','https://orf-live.ors-shoutcast.at/fm4-q1a'],
+  ['indie','Radio Paradise','mix eclético sem anúncios','https://stream.radioparadise.com/mp3-192'],
+  ['indie','Digitalis','SomaFM · rock digital e indie','https://ice2.somafm.com/digitalis-128-mp3'],
+
+  ['jazz','Classic Vinyl HD','jazz, swing e standards','https://icecast.walmradio.com:8443/classic'],
+  ['jazz','SmoothJazz.com','smooth jazz','https://smoothjazz.cdnstream1.com/2585_128.mp3'],
+  ['jazz','Sonic Universe','SomaFM · jazz contemporâneo','https://ice2.somafm.com/sonicuniverse-128-mp3'],
+  ['jazz','Secret Agent','SomaFM · trilha de espião','https://ice2.somafm.com/secretagent-128-mp3'],
+  ['jazz','Seven Inch Soul','SomaFM · soul em vinil','https://ice2.somafm.com/7soul-128-mp3'],
+  ['jazz','A Mississippi Blues','blues do delta ao rock','https://cast1.torontocast.com:4450/;?type=http&nocache=1745625391'],
+  ['jazz','Funky Radio','funk dos anos 60 e 70','https://funkyradio.streamingmedia.it/audio.aac'],
+  ['jazz','Disco Funk','disco, boogie e modern soul','https://discofunk.streamingmedia.it/play'],
+
+  ['hiphop','Fluid','SomaFM · hip-hop instrumental','https://ice2.somafm.com/fluid-128-mp3'],
+  ['hiphop','WEFUNK','hip-hop e funk desde 1996','https://s-17.wefunkradio.com:8443/wefunk64.mp3'],
+  ['hiphop','HOT 93.5 Old School','hip-hop e R&B old school','https://stream.revma.ihrhls.com/zc6841'],
+  ['hiphop','Top Urbano','urbano latino e hip-hop','https://radio.dominiserver.com/proxy/topurbano?mp=/stream'],
+
+  ['eletro','Dance Wave!','dance, house e trance','https://dancewave.online/dance.mp3'],
+  ['eletro','Intense Radio','house e techno melódico','https://secure.live-streams.nl/main'],
+  ['eletro','Heart Dance','Londres · dance','https://media-ssl.musicradio.com/HeartDanceMP3'],
+  ['eletro','Beat Blender','SomaFM · deep house','https://ice2.somafm.com/beatblender-128-mp3'],
+  ['eletro','Frisky','progressive e deep house','https://stream.frisky.friskyradio.com/frisky_mp3_high'],
+  ['eletro','REYFM Houseparty','house para animar','https://listen.reyfm.de/houseparty_192kbps.mp3'],
+  ['eletro','The Trip','SomaFM · progressive e trance','https://ice2.somafm.com/thetrip-128-mp3'],
+  ['eletro','Brokenbeats','drum and bass atmosférico','https://stream.brokenbeats.net/tune'],
+  ['eletro','Dub Step Beyond','SomaFM · dubstep','https://ice2.somafm.com/dubstep-128-mp3'],
+
+  ['synth','Nightride FM','synthwave e outrun','https://stream.nightride.fm/nightride.mp3'],
+  ['synth','Chillsynth','synthwave relaxante','https://stream.nightride.fm/chillsynth.mp3'],
+  ['synth','Synthradio','new wave e synth','https://live.synth-radio.ru/live192'],
+  ['synth','Vaporwaves','SomaFM · vaporwave','https://ice2.somafm.com/vaporwaves-128-mp3'],
+
+  ['lofi','Lo-fi Beats','laut.fm · beats para focar','https://stream.laut.fm/lofi'],
+  ['lofi','REYFM Lo-fi','lo-fi hip-hop','https://listen.reyfm.de/lofi_128kbps.mp3'],
+  ['lofi','ISEKOI Chill','chill e downtempo','https://public.isekoi-radio.com/listen/chill/radio.mp3'],
+  ['lofi','Groove Salad','SomaFM · downtempo clássico','https://ice2.somafm.com/groovesalad-128-mp3'],
+  ['lofi','Lush','SomaFM · vocais suaves','https://ice2.somafm.com/lush-128-mp3'],
+  ['lofi','Smooth Chill','Londres · chill','https://media-ssl.musicradio.com/ChillMP3'],
+  ['lofi','Radio Paradise Mellow','mellow e acústico','https://stream.radioparadise.com/mellow-192'],
+  ['lofi','Chillharmonie','piano, jazz e new age','https://chillharmonie.stream.laut.fm/chillharmonie'],
+
+  ['relax','Som de Chuva','chuva com música calma','https://maggie.torontocast.com:2020/stream/natureradiorain'],
+  ['relax','Drone Zone','SomaFM · ambiente atmosférico','https://ice2.somafm.com/dronezone-128-mp3'],
+  ['relax','Deep Space One','SomaFM · ambiente espacial','https://ice2.somafm.com/deepspaceone-128-mp3'],
+  ['relax','Space Station','SomaFM · ambiente eletrônico','https://ice2.somafm.com/spacestation-128-mp3'],
+  ['relax','Solo Piano','piano solo relaxante','https://pianosolo.streamguys1.com/pianosolo48.aac'],
+
+  ['classica','WQXR','Nova York · música clássica','https://stream.wqxr.org/wqxr'],
+  ['classica','Classical Guitar','181.FM · violão clássico','https://listen.181fm.com/181-classicalguitar_128k.mp3'],
+  ['classica','Movie Soundtracks','trilhas sonoras de filmes','https://strm112.1.fm/moviesoundtracks_mobile_mp3'],
+  ['classica','Klassik Radio Movie','trilhas orquestradas','https://live.streams.klassikradio.de/klassikradio-movie'],
+
+  ['latina','Heavyweight Reggae','SomaFM · reggae e ska','https://ice2.somafm.com/reggae-128-mp3'],
+  ['latina','Latina Reggaeton','reggaeton','https://latinareggaeton.ice.infomaniak.ch/latinareggaeton.mp3'],
+  ['latina','Cumbia 90s','cumbia dos anos 90','https://emiteradio.com/proxy/cumbia90s?mp=/stream'],
+  ['latina','La 100','Buenos Aires · 99,9','https://playerservices.streamtheworld.com/api/livestream-redirect/FM999_56.mp3'],
+
+  ['retro','Heart 80s','Londres · hits dos anos 80','https://media-ssl.musicradio.com/Heart80sMP3'],
+  ['retro','Heart 90s','Londres · hits dos anos 90','https://media-ssl.musicradio.com/Heart90sMP3'],
+  ['retro','Underground 80s','SomaFM · new wave e synthpop','https://ice2.somafm.com/u80s-128-mp3'],
+  ['retro','Oxygen 80s','hits dos anos 80','https://oxygenmusic.hu:8443/oxygenthe80shits'],
+  ['retro','Super 70s','181.FM · anos 70','https://listen.181fm.com/181-70s_128k.mp3'],
+  ['retro','Dance Wave Retro','dance dos anos 90','https://dancewave.online/retrodance.mp3'],
+
+  ['country','Radio Country Live','country atual','https://streaming.radiostreamlive.com/radiocountrylive_devices'],
+  ["country","Kickin' Country",'181.FM · country','https://listen.181fm.com/181-kickincountry_128k.mp3'],
+  ['country','Boot Liquor','SomaFM · americana','https://ice2.somafm.com/bootliquor-128-mp3'],
+  ['country','Folk Forward','SomaFM · folk e indie folk','https://ice2.somafm.com/folkfwd-128-mp3'],
+  ['country','ThistleRadio','SomaFM · celta','https://ice2.somafm.com/thistle-128-mp3'],
+  ['country','Celtcast','folk celta e viking','https://caster04.streampakket.com/proxy/8982/CeltCast'],
+
+  ['mundo','Radio Paradise World','músicas do mundo','https://stream.radioparadise.com/global-192'],
+  ['mundo','Suburbs of Goa','SomaFM · Índia e desi','https://ice2.somafm.com/suburbsofgoa-128-mp3'],
+  ['mundo','K-Pop Hits','só K-pop','https://kpop.onlyhit.us/play'],
+  ['mundo','SBS PopAsia','Austrália · pop asiático','https://sbs-ice.streamguys1.com/sbs-popasia-sbs-web'],
+  ['mundo','J-Pop Hits','só J-pop','https://j.onlyhit.us/play'],
+  ['mundo','Gensokyo Radio','Japão · trilhas de games e anime','https://stream.gensokyoradio.net/3'],
+];
+/*STATIONS-END*/
+
+const KEY = 'radioStation';
+const DEFAULT_ID = 'natal-christmas-lounge';
+const SIZE_FULL = { width: '340px', height: '520px' };
+const SIZE_MINI = { width: '300px', height: '62px' };
+
+const $ = (id) => document.getElementById(id);
+const norm = (s) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+const slug = (s) => norm(s).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+const G = {}; GENRES.forEach(([id, e, n, c1, c2]) => { G[id] = { id, e, n, c1, c2 }; });
+const ST = [], BYID = {};
+for (const [g, n, s, u] of STATIONS) {
+  let id = slug(g + '-' + n); while (BYID[id]) id += '-2';
+  const o = { id, g, n, s, u, key: norm(n + ' ' + s + ' ' + G[g].n) };
+  ST.push(o); BYID[id] = o;
+}
+const LS = {
+  get(k, d) { try { const v = localStorage.getItem('radioEscalade.' + k); return v === null ? d : JSON.parse(v); } catch (_) { return d; } },
+  set(k, v) { try { localStorage.setItem('radioEscalade.' + k, JSON.stringify(v)); } catch (_) {} },
+};
+
+let mode = 'boot';           // 'wa' (compartilhada) | 'local' | 'mock'
+let me = 'Você';
+let cur = null, curBy = null, curAt = 0;
+let on = LS.get('on', true); // pausa é pessoal
+let vol = LS.get('vol', 45);
+let muted = false;
+let status = 'boot';         // boot | loading | playing | idle | blocked | error
+let viewGenre = null, query = '';
+let watchdog = 0, retries = 0;
+const audio = new Audio();
+audio.preload = 'none';
+
+/* ---------- ícones ---------- */
+const IC_PLAY = '<svg width="18" height="18" viewBox="0 0 16 16"><path d="M4.5 2.5v11l9-5.5z" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>';
+const IC_PAUSE = '<svg width="18" height="18" viewBox="0 0 16 16"><path d="M5 3v10M11 3v10" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>';
+const IC_VOL = (lvl) => '<svg width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2 6h2.5L8 3v10l-3.5-3H2z" fill="currentColor"/>' +
+  (lvl === 0 ? '<path d="M11 6l4 4M15 6l-4 4"/>' : (lvl >= 1 ? '<path d="M10.5 6a3 3 0 0 1 0 4"/>' : '') + (lvl >= 2 ? '<path d="M12.5 4a6 6 0 0 1 0 8"/>' : '')) + '</svg>';
+
+/* ---------- tela ---------- */
+function paintTheme(g) { const r = document.documentElement.style; r.setProperty('--g1', g.c1); r.setProperty('--g2', g.c2); }
+
+function ago(at) {
+  if (!at) return '';
+  const s = Math.max(0, (Date.now() - at) / 1000);
+  if (s < 50) return 'agora';
+  const m = Math.round(s / 60); if (m < 60) return 'há ' + m + ' min';
+  const h = Math.round(m / 60); if (h < 24) return 'há ' + h + ' h';
+  const d = Math.round(h / 24); return 'há ' + d + (d > 1 ? ' dias' : ' dia');
+}
+
+function renderWho() {
+  const w = $('who'); w.textContent = '';
+  if (!cur) return;
+  if (!curBy) { w.textContent = '🏠 Estação da casa'; return; }
+  w.append('🎧 Escolhida por ');
+  const b = document.createElement('b'); b.textContent = curBy === me ? 'você' : curBy; w.append(b);
+  const a = ago(curAt); if (a) w.append(' · ' + a);
+}
+
+const STAT_TXT = { boot: 'conectando…', loading: 'sintonizando…', playing: 'tocando ao vivo', idle: 'pausada só para você', blocked: 'toque ▶ para ouvir', error: 'estação fora do ar' };
+function setStatus(s) {
+  status = s;
+  const app = $('app');
+  app.classList.toggle('playing', s === 'playing');
+  app.classList.toggle('nudge', s === 'blocked');
+  app.classList.toggle('err', s === 'error');
+  $('npStat').textContent = STAT_TXT[s] || '';
+  $('btnSkip').hidden = s !== 'error';
+  const playing = on && (s === 'playing' || s === 'loading' || s === 'boot');
+  $('btnPlay').innerHTML = playing ? IC_PAUSE : IC_PLAY;
+  $('mPlay').innerHTML = playing ? IC_PAUSE : IC_PLAY;
+  $('btnPlay').title = playing ? 'Pausar (só para você)' : 'Tocar';
+  renderMini();
+}
+
+function renderNow() {
+  if (!cur) return;
+  const g = G[cur.g];
+  paintTheme(g);
+  $('npEmoji').textContent = g.e; $('mEmoji').textContent = g.e;
+  $('npGenre').textContent = g.n;
+  $('npName').textContent = cur.n; $('npName').title = cur.n;
+  $('npSub').textContent = cur.s;
+  renderWho(); renderMini();
+}
+
+function renderMini() {
+  if (!cur) return;
+  $('mName').textContent = cur.n;
+  $('mSub').textContent = status === 'playing' ? G[cur.g].n : (STAT_TXT[status] || '');
+}
+
+function renderBadge() {
+  $('badge').textContent = mode === 'wa' ? 'ao vivo · a sala toda ouve junto' : mode === 'mock' ? 'ao vivo · a sala toda ouve junto' : mode === 'local' ? 'ao vivo · modo individual' : 'ao vivo · conectando…';
+}
+
+function renderChips() {
+  const box = $('chips'); box.textContent = '';
+  for (const [id] of GENRES) {
+    const g = G[id], n = ST.filter((s) => s.g === id).length;
+    const c = document.createElement('button');
+    c.className = 'chip' + (!query && viewGenre === id ? ' on' : '');
+    c.style.setProperty('--c1', g.c1); c.style.setProperty('--c2', g.c2);
+    c.append(g.e + ' ' + g.n + ' ');
+    const sm = document.createElement('small'); sm.textContent = n; c.append(sm);
+    c.onclick = () => { viewGenre = id; query = ''; $('q').value = ''; renderChips(); renderList(); };
+    box.append(c);
+  }
+}
+
+function scrollChipIntoView() {
+  const el = $('chips').querySelector('.chip.on');
+  if (el) { const box = $('chips'); box.scrollTo({ left: el.offsetLeft - box.offsetLeft - box.clientWidth / 2 + el.clientWidth / 2, behavior: 'instant' }); }
+}
+
+function scrollCurIntoView() {
+  const box = $('list'), el = box.querySelector('.st.cur');
+  if (!el) return;
+  const top = el.offsetTop - box.offsetTop;
+  if (top < box.scrollTop || top + el.offsetHeight > box.scrollTop + box.clientHeight) box.scrollTop = top - 8;
+}
+
+function renderList() {
+  const box = $('list'); box.textContent = '';
+  const q = norm(query.trim());
+  const items = q ? ST.filter((s) => q.split(/\s+/).every((w) => s.key.includes(w))) : ST.filter((s) => s.g === viewGenre);
+  if (!items.length) { const e = document.createElement('div'); e.className = 'empty'; e.textContent = 'Nenhuma estação encontrada 🙈'; box.append(e); return; }
+  for (const s of items) {
+    const g = G[s.g];
+    const row = document.createElement('div');
+    row.className = 'st' + (cur && s.id === cur.id ? ' cur' : '');
+    row.style.setProperty('--c1', g.c1); row.style.setProperty('--c2', g.c2);
+    const ic = document.createElement('div'); ic.className = 'ic'; ic.textContent = g.e;
+    const tx = document.createElement('div'); tx.className = 'tx';
+    const b = document.createElement('b'); b.textContent = s.n;
+    const sp = document.createElement('span'); sp.textContent = q ? g.n + ' · ' + s.s : s.s;
+    tx.append(b, sp);
+    const eq = document.createElement('span'); eq.className = 'eq'; eq.innerHTML = '<i></i><i></i><i></i><i></i><i></i>';
+    const go = document.createElement('span'); go.className = 'go'; go.textContent = 'tocar para todos ▶';
+    row.append(ic, tx, eq, go);
+    row.onclick = () => choose(s.id);
+    box.append(row);
+  }
+}
+
+let toastT = 0;
+function toast(emoji, parts) {
+  $('tE').textContent = emoji;
+  const t = $('tT'); t.textContent = '';
+  for (const p of parts) { if (p && p.b) { const b = document.createElement('b'); b.textContent = p.b; t.append(b); } else t.append(p); }
+  $('toast').classList.add('show');
+  clearTimeout(toastT); toastT = setTimeout(() => $('toast').classList.remove('show'), 4500);
+}
+
+/* ---------- áudio (pessoal) ---------- */
+function applyVol() {
+  audio.volume = muted ? 0 : vol / 100;
+  const r = $('vol'); r.value = vol; r.style.setProperty('--p', (muted ? 0 : vol) + '%');
+  $('btnMute').innerHTML = IC_VOL(muted || vol === 0 ? 0 : vol < 50 ? 1 : 2);
+}
+
+function startAudio() {
+  if (!cur) return;
+  clearTimeout(watchdog);
+  if (mode === 'mock') { setStatus('playing'); return; }
+  audio.src = cur.u;
+  applyVol();
+  setStatus('loading');
+  const p = audio.play();
+  if (p && p.catch) p.catch((err) => {
+    if (err && err.name === 'NotAllowedError') { clearTimeout(watchdog); setStatus('blocked'); }
+    else if (!(err && err.name === 'AbortError')) fail();
+  });
+  watchdog = setTimeout(() => { if (status === 'loading') fail(); }, 15000);
+}
+
+function stopAudio() {
+  clearTimeout(watchdog);
+  audio.pause();
+  audio.removeAttribute('src');
+  audio.load();
+}
+
+function fail() {
+  clearTimeout(watchdog);
+  if (!on) return;
+  if (retries < 1) { retries++; stopAudio(); setStatus('loading'); setTimeout(() => { if (on && status !== 'playing') startAudio(); }, 1500); return; }
+  stopAudio(); setStatus('error');
+}
+
+audio.addEventListener('playing', () => { clearTimeout(watchdog); retries = 0; setStatus('playing'); });
+audio.addEventListener('waiting', () => {
+  if (!on || status !== 'playing') return;
+  setStatus('loading');
+  clearTimeout(watchdog); watchdog = setTimeout(() => { if (status === 'loading') fail(); }, 20000);
+});
+audio.addEventListener('error', () => { if (on && audio.getAttribute('src')) fail(); });
+audio.addEventListener('ended', () => { if (on) startAudio(); });
+
+function togglePlay() {
+  if (on && (status === 'blocked' || status === 'error')) { retries = 0; startAudio(); return; }
+  on = !on; LS.set('on', on);
+  if (on) { retries = 0; startAudio(); } else { stopAudio(); setStatus('idle'); }
+}
+
+/* ---------- estação compartilhada ---------- */
+function parseShared(v) {
+  if (v === undefined || v === null || v === '') return null;
+  if (typeof v === 'string') { const t = v.trim(); if (t.startsWith('{')) { try { v = JSON.parse(t); } catch (_) { return null; } } else v = { id: t }; }
+  if (typeof v !== 'object' || !BYID[v.id]) return null;
+  return { st: BYID[v.id], by: typeof v.by === 'string' && v.by.trim() ? v.by.trim().slice(0, 32) : null, at: Number(v.at) || 0 };
+}
+
+function apply(v, announce) {
+  const p = parseShared(v) || { st: BYID[DEFAULT_ID], by: null, at: 0 };
+  const prev = cur;
+  const changed = !prev || p.st.id !== prev.id;
+  cur = p.st; curBy = p.by; curAt = p.at;
+  renderNow();
+  if (changed) {
+    if (!viewGenre || (prev && viewGenre === prev.g && !query)) { viewGenre = cur.g; renderChips(); scrollChipIntoView(); }
+    renderList(); scrollCurIntoView();
+    if (on) { retries = 0; startAudio(); }
+    if (announce && curBy && curBy !== me) {
+      toast(G[cur.g].e, [{ b: curBy }, ' trocou a rádio para ', { b: cur.n }, on ? '' : ' (sua rádio está pausada)']);
+    }
+  }
+}
+
+function choose(id) {
+  if (cur && id === cur.id) {
+    if (!on || status === 'error' || status === 'blocked') { on = true; LS.set('on', true); retries = 0; startAudio(); }
+    return;
+  }
+  const v = { id, by: me, at: Date.now() };
+  if (!on) { on = true; LS.set('on', true); }
+  apply(v, false);
+  if (mode === 'wa') {
+    WA.state.saveVariable(KEY, v).catch((e) => { console.warn('[rádio] falha ao compartilhar', e); toast('⚠️', ['Não consegui avisar a sala; só você ouviu a troca.']); });
+  } else if (mode === 'local') LS.set('station', v);
+}
+
+function step(d) {
+  if (!cur) return;
+  const list = ST.filter((s) => s.g === cur.g);
+  const i = list.findIndex((s) => s.id === cur.id);
+  choose(list[(i + d + list.length) % list.length].id);
+}
+
+function shuffle() {
+  let s; do { s = ST[Math.floor(Math.random() * ST.length)]; } while (cur && s.id === cur.id);
+  choose(s.id);
+}
+
+/* ---------- minimizar ---------- */
+async function setMini(m) {
+  document.body.classList.toggle('mini', m);
+  LS.set('mini', m);
+  if (mode !== 'wa') return;
+  try {
+    const all = await WA.ui.website.getAll();
+    const self = all.find((w) => /radio\.html/.test(w.url));
+    if (self) self.size = m ? SIZE_MINI : SIZE_FULL;
+  } catch (e) { console.warn('[rádio] não consegui redimensionar', e); }
+}
+
+/* ---------- conexão com o WorkAdventure ---------- */
+function loadScript(src) {
+  return new Promise((res) => {
+    const s = document.createElement('script');
+    s.src = src; s.async = true;
+    const t = setTimeout(() => res(!!window.WA), 7000);
+    s.onload = () => { clearTimeout(t); res(!!window.WA); };
+    s.onerror = () => { clearTimeout(t); s.remove(); res(false); };
+    document.head.append(s);
+  });
+}
+
+async function connectWA() {
+  if (window.parent === window) return false;
+  let origin = 'https://play.workadventu.re';
+  try {
+    const ao = location.ancestorOrigins && location.ancestorOrigins[0];
+    const cand = ao || (document.referrer ? new URL(document.referrer).origin : '');
+    if (/^https:\/\/([a-z0-9-]+\.)*workadventu\.re$/i.test(cand)) origin = cand;
+  } catch (_) {}
+  if (!(await loadScript(origin + '/iframe_api.js'))) {
+    if (origin === 'https://play.workadventu.re' || !(await loadScript('https://play.workadventu.re/iframe_api.js'))) return false;
+  }
+  try {
+    await Promise.race([WA.onInit(), new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), 8000))]);
+    return true;
+  } catch (e) { console.warn('[rádio] API do WorkAdventure indisponível', e); return false; }
+}
+
+/* ---------- eventos da interface ---------- */
+function refocusGame(ev) {
+  // devolve o foco ao jogo para as setas voltarem a mover o boneco
+  if (ev && ev.target && ev.target.closest && ev.target.closest('input')) return;
+  setTimeout(() => { try { if (document.activeElement && document.activeElement !== $('q')) document.activeElement.blur(); window.parent.focus(); } catch (_) {} }, 0);
+}
+document.addEventListener('click', refocusGame);
+$('btnPlay').onclick = togglePlay;
+$('mPlay').onclick = togglePlay;
+$('btnPrev').onclick = () => step(-1);
+$('btnNext').onclick = () => step(1);
+$('btnSkip').onclick = () => step(1);
+$('btnShuffle').onclick = shuffle;
+$('btnMin').onclick = () => setMini(true);
+$('btnMax').onclick = () => setMini(false);
+$('btnMute').onclick = () => { muted = !muted; if (!muted && vol === 0) vol = 30; applyVol(); };
+$('vol').oninput = (e) => { vol = +e.target.value; muted = false; LS.set('vol', vol); applyVol(); };
+$('q').oninput = (e) => { query = e.target.value; renderChips(); renderList(); };
+$('q').onkeydown = (e) => { if (e.key === 'Escape') { query = ''; e.target.value = ''; renderChips(); renderList(); } };
+$('chips').addEventListener('wheel', (e) => { if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) { $('chips').scrollLeft += e.deltaY; e.preventDefault(); } }, { passive: false });
+setInterval(renderWho, 30000);
+
+/* ---------- início ---------- */
+(async function boot() {
+  applyVol();
+  setStatus('boot');
+  const qs = new URLSearchParams(location.search);
+  if (qs.has('mock')) {                           // só para prévia/captura de tela
+    mode = 'mock'; me = 'Lucas'; renderBadge();
+    if (qs.get('genre')) viewGenre = qs.get('genre');
+    apply({ id: qs.get('st') || 'lofi-groove-salad', by: qs.get('by') || 'Ana', at: Date.now() - 3 * 60000 }, false);
+    if (qs.get('genre')) { viewGenre = qs.get('genre'); renderChips(); renderList(); scrollChipIntoView(); }
+    if (qs.get('q')) { query = qs.get('q'); $('q').value = query; renderChips(); renderList(); }
+    if (qs.get('toast')) toast(G[cur.g].e, [{ b: qs.get('toast') }, ' trocou a rádio para ', { b: cur.n }]);
+    if (qs.get('status')) setStatus(qs.get('status'));
+    if (qs.get('view') === 'mini') document.body.classList.add('mini');
+    if (qs.get('toast')) { clearTimeout(toastT); }
+    return;
+  }
+  if (await connectWA()) {
+    mode = 'wa';
+    me = (WA.player && WA.player.name) || 'Alguém';
+    renderBadge();
+    apply(WA.state.loadVariable(KEY), false);
+    WA.state.onVariableChange(KEY).subscribe((v) => apply(v, true));
+    if (LS.get('mini', false)) setMini(true);
+  } else {
+    mode = 'local';
+    renderBadge();
+    $('ft').textContent = '🎧 Fora do escritório virtual: a rádio toca só para você';
+    apply(LS.get('station', null), false);
+    if (LS.get('mini', false)) document.body.classList.add('mini');
+  }
+  if (!on) setStatus('idle');
+})();
+</script>
+</body>
+</html>
